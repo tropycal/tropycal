@@ -362,7 +362,7 @@ class TrackPlot(Plot):
             sdate = storm_data['time']
 
             # Account for cases crossing dateline
-            if self.proj.proj4_params['lon_0'] == 180.0:
+            if self._is_dateline_centered():
                 new_lons = np.array(lons)
                 new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                 lons = new_lons.tolist()
@@ -587,7 +587,7 @@ class TrackPlot(Plot):
                 # Adjust longitudes
                 lats = storm_data['lat']
                 lons = storm_data['lon']
-                if self.proj.proj4_params['lon_0'] == 180.0:
+                if self._is_dateline_centered():
                     new_lons = np.array(lons)
                     new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                     lons = new_lons.tolist()
@@ -757,7 +757,7 @@ class TrackPlot(Plot):
                 sdate = storm_data['time'][:plot_idx]
 
                 # Account for cases crossing dateline
-                if self.proj.proj4_params['lon_0'] == 180.0:
+                if self._is_dateline_centered():
                     new_lons = np.array(lons)
                     new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                     lons = new_lons.tolist()
@@ -776,7 +776,7 @@ class TrackPlot(Plot):
                     fcst_hr >= start_slice][0]
                 if fcst_type == "":
                     fcst_type = get_storm_type(fcst_vmax, False)
-                if self.proj.proj4_params['lon_0'] == 180.0:
+                if self._is_dateline_centered():
                     if fcst_lon < 0:
                         fcst_lon = fcst_lon + 360.0
                 lons.append(fcst_lon)
@@ -873,7 +873,7 @@ class TrackPlot(Plot):
 
             # Generate forecast cone for forecast data
             dateline = False
-            if self.proj.proj4_params['lon_0'] == 180.0:
+            if self._is_dateline_centered():
                 dateline = True
             cone = generate_nhc_cone(forecast,forecast['basin'], dateline,
                                      cone_days, grid_res=prop['cone_res'])
@@ -883,7 +883,7 @@ class TrackPlot(Plot):
                 self.ax.plot(cone['center_lon'], cone['center_lat'], linewidth=2.0, color='k', zorder=3,
                              transform=ccrs.PlateCarree())
             else:
-                if self.proj.proj4_params['lon_0'] == 180.0:
+                if self._is_dateline_centered():
                     new_lons = np.array(cone['lon2d'])
                     new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                     cone['lon2d'] = new_lons
@@ -906,7 +906,7 @@ class TrackPlot(Plot):
                 (fcst_hr >= start_slice) & (fcst_hr <= cone_days * 24)]
 
             # Account for cases crossing dateline
-            if self.proj.proj4_params['lon_0'] == 180.0:
+            if self._is_dateline_centered():
                 new_lons = np.array(fcst_lon)
                 new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                 fcst_lon = new_lons.tolist()
@@ -1249,7 +1249,7 @@ class TrackPlot(Plot):
         if plot_btk:
 
             # Account for cases crossing dateline
-            if self.proj.proj4_params['lon_0'] == 180.0:
+            if self._is_dateline_centered():
                 new_lons = np.array(storm_dict['lon'])
                 new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                 use_lons = new_lons.tolist()
@@ -1421,7 +1421,7 @@ class TrackPlot(Plot):
                 if np.nanmax(storm_dict['lat']) < 0:
                     gridlats = np.arange(-90, 0, 0.25)
                 gridlons = np.arange(-180.0, 180.1, 0.25)
-                if self.proj.proj4_params['lon_0'] == 180.0:
+                if self._is_dateline_centered():
                     gridlons = np.arange(0.0, 360.1, 0.25)
                 gridlons2d, gridlats2d = np.meshgrid(gridlons, gridlats)
                 griddata = np.zeros((gridlons2d.shape))
@@ -1504,7 +1504,7 @@ class TrackPlot(Plot):
             idx = ds['gefs']['fhr'].index(hr)
 
             # Account for cases crossing dateline
-            if self.proj.proj4_params['lon_0'] == 180.0:
+            if self._is_dateline_centered():
                 new_lons = np.array(ds['gefs']['ellipse_lon'][idx])
                 new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                 new_lons = new_lons.tolist()
@@ -1594,7 +1594,7 @@ class TrackPlot(Plot):
         if prop_btk['plot']:
 
             # Account for cases crossing dateline
-            if self.proj.proj4_params['lon_0'] == 180.0:
+            if self._is_dateline_centered():
                 new_lons = np.array(storm_dict['lon'])
                 new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                 new_lons = new_lons.tolist()
@@ -1900,7 +1900,7 @@ class TrackPlot(Plot):
             sdate = storm['time']
 
             # Account for cases crossing dateline
-            if self.proj.proj4_params['lon_0'] == 180.0:
+            if self._is_dateline_centered():
                 new_lons = np.array(lons)
                 new_lons[new_lons < 0] = new_lons[new_lons < 0] + 360.0
                 lons = new_lons.tolist()

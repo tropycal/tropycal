@@ -111,6 +111,50 @@ def test_to_dict():
     
     assert isinstance(storm.to_dict(),dict) is True
 
+
+def test_is_dateline_centered():
+    """Test dateline-centered detection across Cartopy proj4_params formats."""
+
+    import cartopy.crs as ccrs
+    from types import SimpleNamespace
+    from tropycal.plot import Plot
+
+    plot_obj = Plot()
+
+    plot_obj.proj = ccrs.PlateCarree()
+    assert plot_obj._is_dateline_centered() is False
+
+    plot_obj.proj = ccrs.PlateCarree(central_longitude=180.0)
+    assert plot_obj._is_dateline_centered() is True
+
+    # Cartopy <0.26 style using 'lon_0'
+    plot_obj.proj = SimpleNamespace(proj4_params={'lon_0': 180.0})
+    assert plot_obj._is_dateline_centered() is True
+
+    plot_obj.proj = SimpleNamespace(proj4_params={'lon_0': 0.0})
+    assert plot_obj._is_dateline_centered() is False
+
+
+def test_plot_without_lon_0_keyerror():
+    """Test storm plotting works when proj4_params lacks 'lon_0' and at 180E."""
+
+    import cartopy.crs as ccrs
+    import matplotlib.pyplot as plt
+
+    storm = read_storm()
+    try:
+        ax = storm.plot(return_ax=True)
+        assert ax is not None
+
+        ax_dateline = storm.plot(
+            domain={'w': 140, 'e': 240, 's': 0, 'n': 45},
+            cartopy_proj=ccrs.PlateCarree(central_longitude=180.0),
+            return_ax=True,
+        )
+        assert ax_dateline is not None
+    finally:
+        plt.close('all')
+
 #==========================================================================================
 # Test functions involving fetching data from online
 #==========================================================================================

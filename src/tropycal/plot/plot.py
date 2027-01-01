@@ -54,6 +54,16 @@ class Plot:
                         'h': '10m'}
         return compare_dict.get(res, '50m')
 
+    def _is_dateline_centered(self):
+        r"""
+        Return whether the projection is centered at 180 degrees longitude.
+
+        Cartopy <0.26 stores this under ``'lon_0'`` while Cartopy >=0.26 stores
+        PlateCarree's central longitude under ``'pm'``.
+        """
+        params = self.proj.proj4_params
+        return params.get('lon_0', params.get('pm', 0.0)) == 180.0
+
     def create_cartopy(self, proj='PlateCarree', mapobj=None, **kwargs):
         r"""
         Initialize a cartopy instance passed projection.
@@ -200,7 +210,7 @@ class Plot:
             add_kwargs = {'zorder': zorder}
 
         # Fix for dateline crossing
-        if self.proj.proj4_params['lon_0'] == 180.0:
+        if self._is_dateline_centered():
 
             # Recalculate parallels and meridians
             parallels = np.arange(rup(bound_s, rthres), rdown(
